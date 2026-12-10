@@ -4,7 +4,6 @@ import Dashboard from "./Dashboard";
 import Login from "./Login";
 import "./App.css";
 
-
 export default function App() {
   const [user, setUser] = useState(null);
   const [checking, setChecking] = useState(true);
@@ -38,13 +37,16 @@ export default function App() {
   return (
     <div className="layout">
       <header className="topbar">
-        <strong>Ripped Lions Admin</strong>
-        <span>
+        <div className="brand">
+          <div className="logo">RL</div>
+          <strong>Ripped Lions Admin</strong>
+        </div>
+        <div className="user-box">
           {user.full_name} ({user.role})
           <button className="link" onClick={handleLogout}>
             Log out
           </button>
-        </span>
+        </div>
       </header>
       <main className="content">
         <Dashboard />

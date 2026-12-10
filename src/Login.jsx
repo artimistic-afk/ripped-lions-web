@@ -24,8 +24,13 @@ export default function Login({ onLoggedIn }) {
   return (
     <div className="login-page">
       <form className="card login-card" onSubmit={handleSubmit}>
-        <h1>Ripped Lions</h1>
-        <p className="muted">Admin panel</p>
+        <div className="brand">
+          <div className="logo">RL</div>
+          <div>
+            <h1>Ripped Lions</h1>
+            <p className="muted">Admin panel</p>
+          </div>
+        </div>
 
         <label>
           Username
