@@ -11,6 +11,15 @@ function lastMonth() {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
 }
 
+// "2026-11" -> "Nov 2026"
+export function monthName(month) {
+  const [year, mon] = month.split("-").map(Number);
+  return new Date(year, mon - 1, 1).toLocaleString("en-US", {
+    month: "short",
+    year: "numeric",
+  });
+}
+
 function StatCard({ label, value, note }) {
   return (
     <div className="card stat">
@@ -76,7 +85,11 @@ export default function Dashboard() {
       <h3>This month</h3>
       <div className="grid">
         <StatCard label="Income" value={pkr(m.income)} />
-        <StatCard label="Cash" value={pkr(m.cash)} note={`Online: ${pkr(m.online)}`} />
+        <StatCard
+          label="Cash"
+          value={pkr(m.cash)}
+          note={`Online: ${pkr(m.online)}`}
+        />
         <StatCard label="Expenses" value={pkr(m.expenses)} />
         <StatCard label="Profit" value={pkr(m.profit)} />
       </div>
@@ -86,8 +99,11 @@ export default function Dashboard() {
           <h3>Income by month ({year.year})</h3>
           {months.map((row) => (
             <div className="bar-row" key={row.month}>
-              <span className="bar-label">{row.month}</span>
-              <div className="bar" style={{ width: `${(row.income / biggest) * 100}%` }} />
+              <span className="bar-label">{monthName(row.month)}</span>
+              <div
+                className="bar"
+                style={{ width: `${(row.income / biggest) * 100}%` }}
+              />
               <span className="bar-value">{pkr(row.income)}</span>
             </div>
           ))}
@@ -95,14 +111,20 @@ export default function Dashboard() {
       )}
 
       <div className="card">
-        <h3>AI insights</h3>
+        <h3>✨ AI insights</h3>
         <div className="row">
-          <input type="month" value={month} onChange={(e) => setMonth(e.target.value)} />
+          <input
+            type="month"
+            value={month}
+            onChange={(e) => setMonth(e.target.value)}
+          />
           <button onClick={askInsights} disabled={thinking}>
             {thinking ? "Thinking..." : "Explain this month"}
           </button>
         </div>
-        {insights && <pre className="ai-text">{insights.replaceAll("**", "")}</pre>}
+        {insights && (
+          <pre className="ai-text">{insights.replaceAll("**", "")}</pre>
+        )}
       </div>
     </>
   );

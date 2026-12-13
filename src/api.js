@@ -22,11 +22,17 @@ export async function apiFetch(path, { method = "GET", json, form } = {}) {
     window.location.reload();
   }
   const data = response.status === 204 ? null : await response.json();
-  if (!response.ok) {
-    const detail = typeof data?.detail === "string" ? data.detail : "Please check the form";
-    throw new Error(detail);
-  }
+  if (!response.ok) throw new Error(errorMessage(data));
   return data;
+}
+
+// FastAPI errors: a text (404, 409...) or a list of bad fields (422)
+function errorMessage(data) {
+  if (typeof data?.detail === "string") return data.detail;
+  if (Array.isArray(data?.detail)) {
+    return data.detail.map((e) => `${e.loc.at(-1)}: ${e.msg}`).join(" · ");
+  }
+  return "Something went wrong";
 }
 
 export async function login(username, password) {
