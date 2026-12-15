@@ -44,13 +44,22 @@ export default function AskAI() {
   async function ask(text) {
     const q = text.trim();
     if (q.length < 3 || thinking) return;
+    // The AI remembers nothing between questions, so we send the recent chat
+    // with every question (last 10 messages, error messages left out).
+    const history = messages
+      .filter((m) => m.text && !m.text.startsWith("⚠️"))
+      .slice(-10)
+      .map((m) => ({
+        role: m.from === "you" ? "user" : "assistant",
+        content: m.text.slice(0, 2000),
+      }));
     setMessages((old) => [...old, { from: "you", text: q }]);
     setQuestion("");
     setThinking(true);
     try {
       const data = await apiFetch("/ai/ask", {
         method: "POST",
-        json: { question: q },
+        json: { question: q, history },
       });
       setMessages((old) => [
         ...old,
